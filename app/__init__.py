@@ -11,7 +11,7 @@ from app.production import production_bp
 from app.storefront import storefront_bp
 from app.raffle import raffle_bp
 from app.inventory import inventory_admin_bp
-
+from app.catalog import catalog_bp
 from app.lot_reports import lot_reports_bp
 
 
@@ -158,4 +158,5 @@ def register_blueprints(app):
     app.register_blueprint(bourbon_gallery_bp)
     app.register_blueprint(lot_reports_bp)
     app.register_blueprint(maquila_bp)
+    app.register_blueprint(catalog_bp)
     return app

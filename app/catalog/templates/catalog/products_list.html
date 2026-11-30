@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% from "admin/_admin_shell.html" import admin_shell %}
+
+{% block title %}Catálogo de productos | Densa Niebla{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales_workspace.css') }}">
+{% include "catalog/_styles.html" %}
+{% endblock %}
+
+{% block content %}
+{% call admin_shell(
+  active_section="catalog",
+  active_module="catalog",
+  page_kicker="Catálogo / Inventario",
+  page_title="Productos y perfil de café.",
+  page_hint="Revisa qué productos tienen sus datos completos. La variedad, la molienda y el gramaje permiten reempacar, trazar y mostrar el café en la tienda.",
+  admin_user=current_user
+) %}
+<div class="dn-cat">
+
+  {% if gap_total %}
+  <div class="dn-cat-alert dn-cat-alert-warn" role="status">
+    {{ gap_total }} producto{{ "s" if gap_total != 1 }} terminado{{ "s" if gap_total != 1 }} con datos por completar.
+  </div>
+  {% endif %}
+
+  <section class="dn-cat-panel">
+    <header>
+      <p class="dn-cat-kicker">Filtros</p>
+      <h2>Buscar productos</h2>
+    </header>
+    <form class="dn-cat-body dn-cat-filters" method="get" action="{{ url_for('catalog.products_list') }}">
+      <div class="dn-cat-field">
+        <label for="q">Nombre o SKU</label>
+        <input id="q" name="q" value="{{ q }}" maxlength="80" placeholder="Ej. Bourbon Rosado">
+      </div>
+      <div class="dn-cat-field">
+        <label for="kind">Tipo</label>
+        <select id="kind" name="kind">
+          <option value="">Todos</option>
+          {% for code, label in kinds.items() %}
+          <option value="{{ code }}" {% if kind == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <label class="dn-cat-check">
+        <input type="checkbox" name="incompletos" value="1" {% if only_gaps %}checked{% endif %}>
+        Solo con datos por completar
+      </label>
+      <button class="dn-cat-btn dn-cat-btn-primary" type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="dn-cat-panel">
+    <header>
+      <p class="dn-cat-kicker">Catálogo</p>
+      <h2>{{ rows|length }} producto{{ "s" if rows|length != 1 }}</h2>
+    </header>
+    <div class="dn-cat-scroll">
+      <table class="dn-cat-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th>Variedad</th>
+            <th>Molienda</th>
+            <th>Gramaje</th>
+            <th>Datos</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>{{ row.p.sku }}</td>
+            <td>
+              {{ row.p.name }}
+              {% if not row.p.is_active %}<span class="dn-cat-pill dn-cat-pill-muted">Inactivo</span>{% endif %}
+            </td>
+            <td>{{ kinds.get(row.p.product_kind, row.p.product_kind) }}</td>
+            <td>{{ row.profile.variety or "—" }}</td>
+            <td>{{ grinds.get(row.profile.grind_type, "—") if row.profile.grind_type else "—" }}</td>
+            <td>{% if row.profile.packaging_grams %}{{ "{:,.0f}".format(row.profile.packaging_grams).replace(",", ".") }} g{% else %}—{% endif %}</td>
+            <td>
+              {% if row.gaps %}
+              <span class="dn-cat-pill dn-cat-pill-warn">Falta {{ row.gaps|join(", ") }}</span>
+              {% elif row.p.product_kind == "FINISHED" %}
+              <span class="dn-cat-pill dn-cat-pill-ok">Completo</span>
+              {% else %}
+              <span class="dn-cat-pill dn-cat-pill-muted">No aplica</span>
+              {% endif %}
+            </td>
+            <td><a class="dn-cat-btn dn-cat-btn-ghost" href="{{ url_for('catalog.product_edit', product_id=row.p.id) }}">Editar</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8">No hay productos con esos filtros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if truncated %}
+    <div class="dn-cat-body"><div class="dn-cat-alert dn-cat-alert-info">Se muestran los primeros 500 productos. Afina la búsqueda para ver los demás.</div></div>
+    {% endif %}
+  </section>
+
+  <p class="dn-cat-help">
+    Para crear un producto nuevo usa <a href="{{ url_for('purchases_admin.purchases_admin_page') }}">Origen y compras → Preparar catálogos</a>.
+    Después vuelve aquí para completar su perfil.
+  </p>
+</div>
+{% endcall %}
+{% endblock %}

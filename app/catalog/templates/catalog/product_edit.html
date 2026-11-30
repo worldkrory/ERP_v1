@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% from "admin/_admin_shell.html" import admin_shell %}
+
+{% block title %}Editar {{ product.name }} | Densa Niebla{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales_workspace.css') }}">
+{% include "catalog/_styles.html" %}
+{% endblock %}
+
+{% block content %}
+{% macro select_options(items, current, empty_label) -%}
+  <option value="">{{ empty_label }}</option>
+  {% for value, label in items %}
+  <option value="{{ value }}" {% if current == value|string %}selected{% endif %}>{{ label }}</option>
+  {% endfor %}
+{%- endmacro %}
+
+{% call admin_shell(
+  active_section="catalog",
+  active_module="catalog",
+  breadcrumb=[
+    {"label": "Catálogo", "href": url_for("catalog.products_list")},
+    {"label": product.name}
+  ],
+  page_kicker="Catálogo / Producto",
+  page_title="Editar producto.",
+  page_hint="Los cambios se guardan solo cuando pulsas «Guardar cambios». El historial de inventario no se modifica.",
+  admin_user=current_user
+) %}
+<form class="dn-cat" method="post" action="{{ url_for('catalog.product_edit', product_id=product.id) }}" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="version" value="{{ version }}">
+
+  {% if saved %}
+  <div class="dn-cat-alert dn-cat-alert-ok" role="status">Cambios guardados.</div>
+  {% endif %}
+
+  {% if errors %}
+  <div class="dn-cat-alert dn-cat-alert-error" role="alert">
+    No se guardó nada:
+    <ul>{% for message in errors %}<li>{{ message }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if locked %}
+  <div class="dn-cat-alert dn-cat-alert-info">
+    Este producto ya tiene lotes o movimientos. Por seguridad, el SKU, el tipo, la unidad base y el control de lotes no se pueden cambiar.
+  </div>
+  {% endif %}
+
+  <section class="dn-cat-panel">
+    <header><p class="dn-cat-kicker">1 · Identificación</p><h2>Producto</h2></header>
+    <div class="dn-cat-body">
+      <div class="dn-cat-grid">
+        <div class="dn-cat-field">
+          <label for="sku">SKU</label>
+          <input id="sku" name="sku" value="{{ values.sku }}" maxlength="40" {% if locked %}disabled{% endif %} required>
+        </div>
+        <div class="dn-cat-field">
+          <label for="name">Nombre</label>
+          <input id="name" name="name" value="{{ values.name }}" maxlength="200" required>
+        </div>
+        <div class="dn-cat-field">
+          <label for="product_kind">Tipo</label>
+          <select id="product_kind" name="product_kind" {% if locked %}disabled{% endif %}>
+            {{ select_options(kinds.items(), values.product_kind, "Selecciona el tipo") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="category_id">Categoría</label>
+          <select id="category_id" name="category_id">
+            {{ select_options(category_options, values.category_id, "Sin categoría") }}
+          </select>
+        </div>
+      </div>
+      <div class="dn-cat-field">
+        <label for="description">Descripción</label>
+        <textarea id="description" name="description" maxlength="5000">{{ values.description }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="dn-cat-panel">
+    <header><p class="dn-cat-kicker">2 · Unidades y uso</p><h2>Cómo se compra, se vende y se controla</h2></header>
+    <div class="dn-cat-body">
+      <div class="dn-cat-grid">
+        <div class="dn-cat-field">
+          <label for="base_unit_id">Unidad base</label>
+          <select id="base_unit_id" name="base_unit_id" {% if locked %}disabled{% endif %}>
+            {{ select_options(unit_options, values.base_unit_id, "Selecciona una unidad") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="purchase_unit_id">Unidad de compra</label>
+          <select id="purchase_unit_id" name="purchase_unit_id">
+            {{ select_options(unit_options, values.purchase_unit_id, "Igual a la base") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="sales_unit_id">Unidad de venta</label>
+          <select id="sales_unit_id" name="sales_unit_id">
+            {{ select_options(unit_options, values.sales_unit_id, "Igual a la base") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="costing_method">Método de costeo</label>
+          <select id="costing_method" name="costing_method">
+            {{ select_options(costing.items(), values.costing_method, "Predeterminado del sistema") }}
+          </select>
+        </div>
+      </div>
+
+      <div class="dn-cat-checks" role="group" aria-label="Uso del producto">
+        <label class="dn-cat-check"><input type="checkbox" name="is_sellable" {% if flags.is_sellable %}checked{% endif %}> Vendible</label>
+        <label class="dn-cat-check"><input type="checkbox" name="is_purchasable" {% if flags.is_purchasable %}checked{% endif %}> Comprable</label>
+        <label class="dn-cat-check"><input type="checkbox" name="is_produced" {% if flags.is_produced %}checked{% endif %}> Se produce</label>
+        <label class="dn-cat-check"><input type="checkbox" name="tracks_batches" {% if flags.tracks_batches %}checked{% endif %} {% if locked %}disabled{% endif %}> Maneja lotes</label>
+        <label class="dn-cat-check"><input type="checkbox" name="is_active" {% if flags.is_active %}checked{% endif %}> Activo</label>
+      </div>
+
+      <div class="dn-cat-grid">
+        <div class="dn-cat-field">
+          <label for="weight_kg">Peso unitario (kg)</label>
+          <input id="weight_kg" name="weight_kg" value="{{ values.weight_kg }}" inputmode="decimal">
+          <p class="dn-cat-help">Se usa para calcular fletes.</p>
+        </div>
+        <div class="dn-cat-field">
+          <label for="min_stock">Existencia mínima</label>
+          <input id="min_stock" name="min_stock" value="{{ values.min_stock }}" inputmode="decimal">
+        </div>
+        <div class="dn-cat-field">
+          <label for="barcode">Código de barras</label>
+          <input id="barcode" name="barcode" value="{{ values.barcode }}" maxlength="50">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dn-cat-panel">
+    <header><p class="dn-cat-kicker">3 · Perfil de café</p><h2>Datos de origen y presentación</h2></header>
+    <div class="dn-cat-body">
+      <div class="dn-cat-grid">
+        <div class="dn-cat-field">
+          <label for="variety">Variedad</label>
+          <input id="variety" name="variety" value="{{ values.variety }}" maxlength="80" list="dn-varieties" autocomplete="off">
+          <datalist id="dn-varieties">{% for item in varieties %}<option value="{{ item }}"></option>{% endfor %}</datalist>
+          <p class="dn-cat-help">Se guarda en mayúsculas y sin tildes, igual que tus productos actuales.</p>
+        </div>
+        <div class="dn-cat-field">
+          <label for="grind_type">Molienda</label>
+          <select id="grind_type" name="grind_type">
+            {{ select_options(grinds.items(), values.grind_type, "Sin definir") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="packaging_grams">Gramaje (g)</label>
+          <input id="packaging_grams" name="packaging_grams" value="{{ values.packaging_grams }}" inputmode="decimal">
+          <p class="dn-cat-help">Peso neto de la presentación. Bolsa de 340 g: 340. Bolsa de 5 lb comerciales (libra de 500 g): 2500. Sin punto de miles.</p>
+        </div>
+        <div class="dn-cat-field">
+          <label for="process_method">Proceso</label>
+          <select id="process_method" name="process_method">
+            {{ select_options(processes.items(), values.process_method, "Sin definir") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="roast_level">Tostión</label>
+          <select id="roast_level" name="roast_level">
+            {{ select_options(roasts.items(), values.roast_level, "Sin definir") }}
+          </select>
+        </div>
+        <div class="dn-cat-field">
+          <label for="cupping_score">Puntaje de taza (0–100)</label>
+          <input id="cupping_score" name="cupping_score" value="{{ values.cupping_score }}" inputmode="decimal">
+        </div>
+        <div class="dn-cat-field">
+          <label for="altitude_min_masl">Altitud mínima (msnm)</label>
+          <input id="altitude_min_masl" name="altitude_min_masl" value="{{ values.altitude_min_masl }}" inputmode="numeric">
+        </div>
+        <div class="dn-cat-field">
+          <label for="altitude_max_masl">Altitud máxima (msnm)</label>
+          <input id="altitude_max_masl" name="altitude_max_masl" value="{{ values.altitude_max_masl }}" inputmode="numeric">
+        </div>
+      </div>
+      <div class="dn-cat-field">
+        <label for="sensory_notes">Notas sensoriales</label>
+        <textarea id="sensory_notes" name="sensory_notes" maxlength="5000">{{ values.sensory_notes }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="dn-cat-actions">
+    <button class="dn-cat-btn dn-cat-btn-primary" type="submit">Guardar cambios</button>
+    <a class="dn-cat-btn dn-cat-btn-ghost" href="{{ url_for('catalog.products_list') }}">Volver al catálogo</a>
+  </div>
+</form>
+{% endcall %}
+{% endblock %}

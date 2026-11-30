@@ -1,0 +1,542 @@
+/* =========================================================
+   Ficha de producto (PDP) · Densa Niebla
+   Archivo nuevo. Se carga después de storefront.css.
+   Todas las clases nuevas llevan el prefijo .pd-
+   ========================================================= */
+
+.pd-announce {
+  border-bottom: 1px solid var(--line);
+  background: #12130f;
+  text-align: center;
+}
+
+.pd-announce p {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  color: var(--gold-light);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pd-detail {
+  align-items: start;
+}
+
+@media (min-width: 761px) {
+  .pd-detail .product-gallery {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.pd-panel {
+  align-self: start;
+}
+
+.pd-panel h1 {
+  font-size: clamp(3.6rem, 6vw, 6rem);
+}
+
+/* ---- Chips ---- */
+.pd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-chips li {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(216, 183, 99, 0.36);
+  border-radius: 999px;
+  color: var(--paper);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pd-chips li.is-note {
+  color: var(--gold-light);
+  background: rgba(216, 183, 99, 0.09);
+}
+
+.pd-panel .product-story {
+  margin: 1.2rem 0;
+}
+
+/* ---- Precio y beneficios ---- */
+.pd-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+}
+
+.pd-price strong {
+  color: var(--gold-light);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.pd-price span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.pd-benefits {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-benefits li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--paper);
+  font-size: 0.84rem;
+}
+
+.pd-benefits li::before {
+  content: "";
+  position: absolute;
+  top: 0.38em;
+  left: 0.15rem;
+  width: 0.38rem;
+  height: 0.68rem;
+  border-right: 2px solid var(--gold-light);
+  border-bottom: 2px solid var(--gold-light);
+  transform: rotate(40deg);
+}
+
+.pd-benefits li[hidden] {
+  display: none;
+}
+
+/* ---- Perfil de taza ---- */
+.pd-profile {
+  margin: 0 0 1.6rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  background: #12130f;
+}
+
+.pd-profile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pd-profile-head strong {
+  color: var(--gold);
+  font-size: 0.67rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pd-score {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.pd-score b {
+  margin-right: 0.35rem;
+  color: var(--gold-light);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 0.8;
+}
+
+.pd-bars {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0;
+}
+
+.pd-bars > div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pd-bars dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.pd-bars dd {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.pd-bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(216, 183, 99, 0.16);
+  overflow: hidden;
+}
+
+.pd-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--gold-light);
+}
+
+.pd-bars small {
+  min-width: 2.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: right;
+}
+
+.pd-profile-foot {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+/* ---- Formulario ---- */
+.pd-form {
+  margin-top: 1.4rem;
+}
+
+.pd-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--gold);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pd-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.pd-pill {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(216, 183, 99, 0.28);
+  background: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pd-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pd-pill:has(input:checked),
+.pd-pill.is-selected {
+  border-color: var(--gold-light);
+  background: rgba(216, 183, 99, 0.1);
+}
+
+.pd-pill:has(input:focus-visible) {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.pd-pill.is-unavailable {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.pd-pill-main {
+  color: var(--paper);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.pd-pill-sub {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.pd-pill-price {
+  color: var(--gold-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pd-help {
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.pd-help summary {
+  display: inline-block;
+  min-height: 24px;
+  color: var(--gold-light);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.pd-help p {
+  margin: 0.6rem 0 0;
+  max-width: 480px;
+}
+
+/* ---- Cantidad ---- */
+.pd-qty-block {
+  margin-top: 1.4rem;
+}
+
+.pd-qty-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.pd-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  background: var(--ink-soft);
+}
+
+.pd-stepper input {
+  width: 3.4rem;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 0;
+  color: var(--paper);
+  background: transparent;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.pd-stepper input::-webkit-outer-spin-button,
+.pd-stepper input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.pd-step {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  color: var(--gold-light);
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.pd-step:hover,
+.pd-step:focus-visible {
+  background: rgba(216, 183, 99, 0.12);
+  outline: none;
+}
+
+.pd-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pd-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pd-presets[hidden] {
+  display: none;
+}
+
+.pd-preset {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgba(216, 183, 99, 0.28);
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.72rem;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.pd-preset small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.pd-preset.is-active {
+  border-color: var(--gold-light);
+  background: rgba(216, 183, 99, 0.1);
+}
+
+.pd-preset:hover,
+.pd-preset:focus-visible {
+  border-color: var(--gold-light);
+  outline: none;
+}
+
+.pd-preset:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- Total, envío y CTA ---- */
+.pd-total-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin: 1.5rem 0 1.1rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.pd-total {
+  display: block;
+  color: var(--gold-light);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.pd-ship {
+  max-width: 260px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.pd-ship.is-complete {
+  color: var(--success);
+}
+
+.pd-cta {
+  min-height: 52px;
+}
+
+.pd-micro {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  list-style: none;
+}
+
+/* ---- Barra inferior móvil ---- */
+.pd-sticky {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .pd-sticky {
+    position: fixed;
+    z-index: 60;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgba(11, 12, 10, 0.97);
+    transform: translateY(110%);
+    transition: transform 0.28s ease;
+  }
+
+  .pd-sticky.is-visible {
+    transform: translateY(0);
+  }
+
+  .pd-sticky-info {
+    display: grid;
+    min-width: 0;
+  }
+
+  .pd-sticky-info strong {
+    overflow: hidden;
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pd-sticky-info span {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.68rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pd-sticky-btn {
+    flex: none;
+    min-height: 46px;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--gold-light);
+    color: var(--ink);
+    background: var(--gold-light);
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  body:has(.pd-sticky) .store-footer {
+    padding-bottom: 5.5rem;
+  }
+
+  .pd-pills {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pd-panel h1 {
+    font-size: clamp(3.4rem, 15vw, 4.6rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .pd-pills {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-sticky {
+    transition: none;
+  }
+}

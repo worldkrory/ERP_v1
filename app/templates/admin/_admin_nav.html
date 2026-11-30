@@ -85,6 +85,14 @@
     <span>Origen y compras</span>
   </a>
 
+  <a href="{{ url_for('catalog.products_list') }}"
+     class="dn-admin-nav-link {% if active_section == 'catalog' %}is-active{% endif %}">
+    <span class="dn-admin-nav-icon" aria-hidden="true">
+      {{ admin_icon('inventory') }}
+    </span>
+    <span>Catálogo</span>
+  </a>
+
   <a
     href="{{ url_for('inventory_admin.workspace') }}"
     class="dn-admin-nav-link {% if active_section == 'inventory' %}is-active{% endif %}"

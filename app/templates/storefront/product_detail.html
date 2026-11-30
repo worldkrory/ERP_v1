@@ -58,16 +58,36 @@
       {{ product_schema | tojson }}
     </script>
   {% endif %}
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/storefront_pdp.css') }}"
+  >
 {% endblock %}
 
 {% block content %}
-<section class="product-detail">
+{% set threshold = product.shipping.free_shipping_threshold_cop %}
+{% set cup_dose = config.get('STOREFRONT_CUP_DOSE_G', 15) %}
+{% set roast_note = config.get('STOREFRONT_ROAST_NOTE', '') %}
+{% set guarantee = config.get('STOREFRONT_GUARANTEE_TEXT', '') %}
+{% set attrs = product.profile.attributes if product.profile.attributes else none %}
+{% set default_variant = (product.variants|selectattr('available')|first) or (product.variants|first) %}
+
+<div class="pd-announce">
+  <p>
+    {% if threshold %}Envío gratis desde {{ threshold|cop }} · {% endif %}{{ product.shipping.dispatch }}
+  </p>
+</div>
+
+<section class="product-detail pd-detail">
   <div class="product-gallery">
     <div class="product-main-image">
       <img
         id="product-main-image"
         src="{{ url_for('static', filename=product.gallery[0].src) }}"
         alt="{{ product.gallery[0].alt }}"
+        width="1000"
+        height="1150"
       >
     </div>
 
@@ -92,26 +112,97 @@
     {% endif %}
   </div>
 
-  <div class="product-purchase-panel">
+  <div class="product-purchase-panel pd-panel">
     <p class="eyebrow">{{ product.collection_label }}</p>
 
     <h1>{{ product.name }}</h1>
     <p class="product-subtitle">{{ product.subtitle }}</p>
 
+    <ul class="pd-chips" aria-label="Características del café">
+      {% if product.coffee.roast %}<li>Tueste {{ product.coffee.roast|lower }}</li>{% endif %}
+      {% if product.coffee.variety %}<li>{{ product.coffee.variety }}</li>{% endif %}
+      {% if product.coffee.process %}<li>{{ product.coffee.process }}</li>{% endif %}
+      {% for note in product.profile.notes %}
+        <li class="is-note">{{ note }}</li>
+      {% endfor %}
+    </ul>
+
     <p class="product-story">{{ product.short_story }}</p>
 
-    {% if product.profile.score %}
-      <div class="score-pill">
-        <strong>{{ product.profile.score }}</strong>
-        <span>{{ product.profile.score_label }}</span>
+    {% if default_variant and default_variant.price_cop is not none %}
+      <p class="pd-price">
+        <strong data-pd-price>{{ default_variant.price_cop|cop }}</strong>
+        <span data-pd-unit>
+          {% if default_variant.weight_g %}por bolsa de {{ default_variant.weight_g|int }} g{% endif %}
+        </span>
+      </p>
+    {% endif %}
+
+    <ul class="pd-benefits">
+      {% if roast_note %}
+        <li>{{ roast_note }}</li>
+      {% endif %}
+      {% if product.profile.notes %}
+        <li>{{ product.profile.notes|join(', ') }}</li>
+      {% endif %}
+      {% if default_variant and default_variant.weight_g %}
+        <li data-pd-cups-line hidden>
+          <span data-pd-cups></span>
+        </li>
+      {% endif %}
+    </ul>
+
+    {% if product.profile.score or attrs %}
+      <div class="pd-profile">
+        <div class="pd-profile-head">
+          <strong>Perfil de taza</strong>
+          {% if product.profile.score %}
+            <span class="pd-score">
+              <b>{{ product.profile.score }}</b>
+              {{ product.profile.score_label }}
+            </span>
+          {% endif %}
+        </div>
+
+        {% if attrs %}
+          <dl class="pd-bars">
+            {% for key, label in [('acidity', 'Acidez'), ('body', 'Cuerpo'), ('sweetness', 'Dulzor')] %}
+              {% if attrs.get(key) is not none %}
+                <div>
+                  <dt>{{ label }}</dt>
+                  <dd>
+                    <span
+                      class="pd-bar"
+                      role="img"
+                      aria-label="{{ label }}: {{ attrs.get(key) }} de 10"
+                    >
+                      <i style="width: {{ (attrs.get(key) * 10)|int }}%"></i>
+                    </span>
+                    <small>{{ attrs.get(key) }}/10</small>
+                  </dd>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </dl>
+        {% endif %}
+
+        {% if product.profile.evaluated_at %}
+          {% set d = product.profile.evaluated_at.split('-') %}
+          <p class="pd-profile-foot">
+            Catación del {{ d[2] }}/{{ d[1] }}/{{ d[0] }}
+          </p>
+        {% endif %}
       </div>
     {% endif %}
 
     {% if product.variants %}
       <form
-        class="product-buy-form"
+        id="pd-buy-form"
+        class="product-buy-form pd-form"
         action="{{ url_for('storefront.add_item') }}"
         method="post"
+        data-threshold="{{ threshold|int if threshold else '' }}"
+        data-cup-dose="{{ cup_dose }}"
       >
         <input
           type="hidden"
@@ -119,34 +210,38 @@
           value="{{ url_for('storefront.product_detail', slug=product.slug) }}"
         >
 
-        <fieldset>
+        <fieldset class="pd-fieldset">
           <legend>Elige tu presentación</legend>
 
-          <div class="variant-options">
+          <div class="pd-pills">
             {% for variant in product.variants %}
               <label
-                class="variant-option {% if loop.first %}is-selected{% endif %} {% if not variant.available %}is-unavailable{% endif %}"
+                class="pd-pill {% if variant.id == default_variant.id %}is-selected{% endif %} {% if not variant.available %}is-unavailable{% endif %}"
               >
                 <input
                   type="radio"
                   name="product_id"
                   value="{{ variant.id }}"
-                  data-price="{{ variant.price_cop if variant.price_cop is not none else '' }}"
+                  data-price="{{ variant.price_cop|int if variant.price_cop is not none else '' }}"
+                  data-weight-g="{{ variant.weight_g|int if variant.weight_g else '' }}"
                   data-stock-label="{{ variant.stock_label }}"
-                  {% if loop.first %}checked{% endif %}
+                  data-available-units="{{ variant.available_units }}"
+                  data-label="{% if 'grano' not in variant.label|lower %}Molido {% endif %}{{ variant.label }}"
+                  {% if variant.id == default_variant.id %}checked{% endif %}
                   {% if not variant.available %}disabled{% endif %}
                 >
 
-                <span class="variant-main">
-                  {% if "grano" not in variant.label|lower %}
-                    <strong>Molido {{ variant.label }}</strong>
+                <span class="pd-pill-main">
+                  {% if 'grano' not in variant.label|lower %}
+                    Molido {{ variant.presentation }}
                   {% else %}
-                    <strong>{{ variant.label }}</strong> 
+                    {{ variant.presentation }}
                   {% endif %}
-                  <small>{{ variant.stock_label }}</small>
                 </span>
-
-                <span class="variant-price">
+                <span class="pd-pill-sub">
+                  {% if variant.weight_g %}{{ variant.weight_g|int }} g · {% endif %}{{ variant.stock_label }}
+                </span>
+                <span class="pd-pill-price">
                   {% if variant.price_cop is not none %}
                     {{ variant.price_cop|cop }}
                   {% else %}
@@ -156,39 +251,61 @@
               </label>
             {% endfor %}
           </div>
+
+          <details class="pd-help">
+            <summary>¿Qué molienda necesito?</summary>
+            <p>
+              Si tienes molino en casa, elige grano: se muele justo antes de
+              preparar. Si no, elige molido medio, pensado para filtrado.
+              Para espresso necesitas molienda fina; te sugerimos pedir grano
+              y molerlo en casa.
+            </p>
+          </details>
         </fieldset>
 
-        <div class="purchase-row">
-          <label class="quantity-control">
-            <span>Cantidad</span>
-            <input
-              type="number"
-              name="quantity"
-              value="1"
-              min="1"
-              inputmode="numeric"
-            >
-          </label>
+        <div class="pd-qty-block">
+          <span class="pd-label" id="pd-qty-label">Cantidad</span>
 
-          <div class="current-price">
-            <span>Precio en cop</span>
-            <strong id="selected-variant-price">
-              {% set first_variant = product.variants[0] %}
-              {% if first_variant.price_cop is not none %}
-                {{ first_variant.price_cop|cop }}
+          <div class="pd-qty-row">
+            <div class="pd-stepper" role="group" aria-labelledby="pd-qty-label">
+              <button type="button" class="pd-step" data-step="-1" aria-label="Quitar una bolsa" hidden>−</button>
+              <input
+                id="pd-qty"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                inputmode="numeric"
+                aria-label="Cantidad de bolsas"
+              >
+              <button type="button" class="pd-step" data-step="1" aria-label="Agregar una bolsa" hidden>+</button>
+            </div>
+
+            <div class="pd-presets" data-pd-presets hidden></div>
+          </div>
+        </div>
+
+        <div class="pd-total-row">
+          <div>
+            <span class="pd-label">Total</span>
+            <strong class="pd-total" id="selected-variant-price" data-pd-total aria-live="polite">
+              {% if default_variant and default_variant.price_cop is not none %}
+                {{ default_variant.price_cop|cop }}
               {% else %}
                 Consultar
               {% endif %}
             </strong>
           </div>
+          {% if threshold %}
+            <p class="pd-ship" data-pd-ship>
+              Envío gratis desde {{ threshold|cop }}.
+            </p>
+          {% endif %}
         </div>
 
-        <p class="shipping-message">
-          {{ product.shipping.message }}
-        </p>
-
         <button
-          class="primary-button"
+          id="pd-cta"
+          class="primary-button pd-cta"
           type="submit"
           {% if not product.available %}disabled{% endif %}
         >
@@ -198,7 +315,29 @@
             No disponible por ahora
           {% endif %}
         </button>
+
+        <ul class="pd-micro">
+          <li>{{ product.shipping.message }}</li>
+          {% if guarantee %}<li>{{ guarantee }}</li>{% endif %}
+        </ul>
       </form>
+
+      {% if product.available %}
+        <div class="pd-sticky" data-pd-sticky aria-hidden="true">
+          <div class="pd-sticky-info">
+            <strong>{{ product.name }}</strong>
+            <span data-pd-sticky-label></span>
+          </div>
+          <button
+            class="pd-sticky-btn"
+            type="submit"
+            form="pd-buy-form"
+            tabindex="-1"
+          >
+            Agregar · <span data-pd-total-copy></span>
+          </button>
+        </div>
+      {% endif %}
     {% else %}
       <div class="not-for-sale">
         <p>
@@ -242,6 +381,7 @@
             role="tab"
             class="temperature-tab {% if loop.first %}is-active{% endif %}"
             data-temperature="{{ key }}"
+            data-text="{{ text }}"
             aria-selected="{{ 'true' if loop.first else 'false' }}"
           >
             {% if key == "hot" %}
@@ -332,11 +472,11 @@ En cuanto al molido, arranca en molienda media y ve jugando con el punto hasta e
     </article>
 
     <article>
-    <h3>Espresso</h3>
-    <p>
-      Sugerimos una dosis de 18 g y molienda fina para un rendimiento de 36 g (ratio 1:2) en 26 a 30 segundos. Ajusta la molienda según tu preferencia de balance.
-    </p>
-  </article>
+      <h3>Espresso</h3>
+      <p>
+        Sugerimos una dosis de 18 g y molienda fina para un rendimiento de 36 g (ratio 1:2) en 26 a 30 segundos. Ajusta la molienda según tu preferencia de balance.
+      </p>
+    </article>
   </div>
 </section>
 
