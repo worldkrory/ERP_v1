@@ -82,7 +82,7 @@ class Config:
     ).strip().upper()
 
     STOREFRONT_FREE_SHIPPING_THRESHOLD_COP = int(
-        os.getenv("STOREFRONT_FREE_SHIPPING_THRESHOLD_COP", "100000")
+        os.getenv("STOREFRONT_FREE_SHIPPING_THRESHOLD_COP", "85000")
     )
 
     WEB_EVENT_HASH_SECRET = os.getenv("WEB_EVENT_HASH_SECRET")

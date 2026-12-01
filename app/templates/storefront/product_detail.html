@@ -70,6 +70,8 @@
 {% set cup_dose = config.get('STOREFRONT_CUP_DOSE_G', 15) %}
 {% set roast_note = config.get('STOREFRONT_ROAST_NOTE', '') %}
 {% set guarantee = config.get('STOREFRONT_GUARANTEE_TEXT', '') %}
+{% set ship_ref = config.get('STOREFRONT_SHIPPING_REFERENCE_COP', 0) %}
+{% set preselect = config.get('STOREFRONT_PRESELECT_FREE_SHIPPING', True) %}
 {% set attrs = product.profile.attributes if product.profile.attributes else none %}
 {% set default_variant = (product.variants|selectattr('available')|first) or (product.variants|first) %}
 
@@ -202,12 +204,15 @@
         action="{{ url_for('storefront.add_item') }}"
         method="post"
         data-threshold="{{ threshold|int if threshold else '' }}"
+        data-cart-subtotal="{{ cart_subtotal|default(0)|int }}"
+        data-ship-ref="{{ ship_ref|int }}"
+        data-preselect="{{ '1' if preselect else '0' }}"
         data-cup-dose="{{ cup_dose }}"
       >
         <input
           type="hidden"
           name="next"
-          value="{{ url_for('storefront.product_detail', slug=product.slug) }}"
+          value="{{ url_for('storefront.cart', slug=product.slug) }}"
         >
 
         <fieldset class="pd-fieldset">
@@ -285,9 +290,34 @@
           </div>
         </div>
 
-        <div class="pd-total-row">
-          <div>
+        {% if threshold %}
+          <div class="pd-ship-block" data-pd-ship-block hidden>
+            <p class="pd-ship-text" data-pd-ship-text></p>
+            <div
+              class="pd-progress"
+              role="progressbar"
+              aria-label="Progreso hacia el envío gratis"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              data-pd-progress
+            >
+              <i data-pd-progress-bar></i>
+            </div>
+            <button type="button" class="pd-nudge" data-pd-nudge hidden></button>
+          </div>
+        {% endif %}
+
+        <div class="pd-total-box" data-pd-total-box>
+          <div class="pd-total-head">
             <span class="pd-label">Total</span>
+            <span class="pd-free-badge" data-pd-free-badge hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 6h11v9H3z M14 9h4l3 3v3h-7z M7 18.5a1.8 1.8 0 1 0 0-.01z M17 18.5a1.8 1.8 0 1 0 0-.01z"/></svg>
+              Envío GRATIS incluido
+            </span>
+          </div>
+
+          <div class="pd-total-main">
             <strong class="pd-total" id="selected-variant-price" data-pd-total aria-live="polite">
               {% if default_variant and default_variant.price_cop is not none %}
                 {{ default_variant.price_cop|cop }}
@@ -295,12 +325,11 @@
                 Consultar
               {% endif %}
             </strong>
+            <s class="pd-ship-was" data-pd-ship-was hidden></s>
           </div>
-          {% if threshold %}
-            <p class="pd-ship" data-pd-ship>
-              Envío gratis desde {{ threshold|cop }}.
-            </p>
-          {% endif %}
+
+          <p class="pd-save-line" data-pd-save-line hidden></p>
+          <p class="pd-ship-pending" data-pd-ship-pending>Envío calculado al pagar según tu ciudad.</p>
         </div>
 
         <button
@@ -316,6 +345,11 @@
           {% endif %}
         </button>
 
+        <p class="pd-cta-free" data-pd-cta-free hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 6h11v9H3z M14 9h4l3 3v3h-7z M7 18.5a1.8 1.8 0 1 0 0-.01z M17 18.5a1.8 1.8 0 1 0 0-.01z"/></svg>
+          Llega gratis a toda Colombia
+        </p>
+
         <ul class="pd-micro">
           <li>{{ product.shipping.message }}</li>
           {% if guarantee %}<li>{{ guarantee }}</li>{% endif %}
@@ -327,6 +361,7 @@
           <div class="pd-sticky-info">
             <strong>{{ product.name }}</strong>
             <span data-pd-sticky-label></span>
+            <em class="pd-sticky-free" data-pd-sticky-free hidden>Envío gratis incluido</em>
           </div>
           <button
             class="pd-sticky-btn"
