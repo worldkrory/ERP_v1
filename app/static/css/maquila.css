@@ -1,34 +1,39 @@
-.mq h2{font:600 1.4rem Georgia,serif;color:#14382d;margin:20px 0}.mq h3{color:#14382d}.mq-line{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin:15px 0}.mq input[type=checkbox]{width:18px;min-height:18px;margin:10px}.mq-metrics{display:flex;gap:20px}.mq-metrics article{padding:20px;background:#f3efe5;border-radius:16px}.mq-metrics strong{display:block;font:600 2rem Georgia,serif}.mq-forecast{padding:20px;margin:15px 0;background:#f3efe5;border:1px solid #d4d6cc;border-radius:12px}.mq input[type=hidden]{display:none}@media(max-width:680px){.mq-line{grid-template-columns:1fr}.mq-metrics{flex-direction:column}}
+.mq h2{font:600 1.4rem Georgia,serif;color:#14382d;margin:20px 0}
+.mq h3{color:#14382d}
+.mq input[type=checkbox]{width:18px;min-height:18px;margin:10px}
+.mq input[type=hidden]{display:none}
+.mq-metrics{display:flex;flex-wrap:wrap;gap:20px}
+.mq-metrics article{padding:20px;background:#f3efe5;border-radius:16px;min-width:150px}
+.mq-metrics span{display:block;color:#5c6a62}
+.mq-metrics strong{display:block;font:600 1.6rem Georgia,serif}
+.mq-forecast{padding:20px;margin:15px 0;background:#f3efe5;border:1px solid #d4d6cc;border-radius:12px}
+.mq-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mq-head h2{margin:0}
+.mq-badge{padding:4px 12px;border-radius:999px;background:#e5e7df;color:#14382d;font-size:.85rem}
+.mq-badge-in_progress{background:#f6e3b4}
+.mq-badge-completed{background:#cfe8d8}
+.mq-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mq-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;max-width:460px}
+.mq-dl dt{color:#5c6a62}
+.mq-dl dd{margin:0;text-align:right}
 
-/* Separación entre las tarjetas internas del formulario. */
-.mq #mq-form {
-  display: grid;
-  gap: 24px;
-  min-width: 0;
-}
+/* Fase 1 */
+.mq-line{display:grid;grid-template-columns:minmax(0,2fr) minmax(140px,1fr) auto;gap:12px;align-items:end;margin:15px 0}
+.mq-line>*,.mq-line select,.mq-line input{min-width:0;max-width:100%}
+.mq #mq-form,.mq #mq-pickup{display:grid;gap:24px;min-width:0}
+.mq #mq-form>.dn-ui-panel,.mq #mq-pickup>.dn-ui-panel{margin:0;min-width:0}
 
-.mq #mq-form > .dn-ui-panel {
-  margin: 0;
-  min-width: 0;
-}
+/* Filas dinámicas: presentaciones (fase 1) y productos, insumos, mermas y costos (fase 2) */
+.mq-row{margin:15px 0;padding:14px;border:1px solid #d4d6cc;border-radius:12px;background:#fbfaf6}
+.mq-row-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(110px,1fr)) minmax(0,1.4fr) auto;gap:12px;align-items:end}
+.mq-row-grid-short{grid-template-columns:minmax(0,3fr) minmax(110px,1fr) auto}
+.mq-row-grid-pres{grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) auto;max-width:560px}
+.mq-row-grid>*,.mq-row-grid select,.mq-row-grid input{min-width:0;max-width:100%}
+.mq-origins{margin:12px 0 0;border:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.mq-origins legend{float:none;width:100%;margin:0 0 6px;color:#5c6a62;font-size:.9rem}
+.mq-origin{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #d4d6cc;border-radius:10px;background:#fff;cursor:pointer}
+.mq-origin span{display:grid}
+.mq-origin small{color:#5c6a62}
 
-/* Evita que el texto largo del lote empuje el campo de kilos. */
-.mq .mq-line {
-  grid-template-columns:
-    minmax(0, 2fr)
-    minmax(140px, 1fr)
-    auto;
-}
-
-.mq .mq-line > *,
-.mq .mq-line select,
-.mq .mq-line input {
-  min-width: 0;
-  max-width: 100%;
-}
-
-@media (max-width: 680px) {
-  .mq .mq-line {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+@media(max-width:900px){.mq-row-grid,.mq-row-grid-short,.mq-row-grid-pres{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.mq-line{grid-template-columns:minmax(0,1fr)}.mq-metrics{flex-direction:column}}

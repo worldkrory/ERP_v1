@@ -1,1 +1,4 @@
-<div class="dn-ui-alert" data-tone="error" role="alert">{{ message }}<p>Si venías de confirmar, usa Atrás para conservar los datos y revisa el tablero antes de reintentar.</p></div>
+{% extends 'maquila/base.html' %}{% block workspace %}
+<div class="dn-ui-alert" role="alert">{{ message }}</div>
+<div class="dn-ui-actions"><a class="dn-ui-button" href="{{ url_for('maquila.board') }}">← Volver al tablero</a></div>
+{% endblock %}

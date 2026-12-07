@@ -1,0 +1,28 @@
+{% set s = p.summary %}
+<section class="mq-forecast">
+<h3>Vista previa de la recolección</h3>
+<p class="dn-ui-muted">Es solo un cálculo: todavía no se registró nada.</p>
+{% for msg in p.warnings or [] %}<div class="dn-ui-alert">{{ msg }}</div>{% endfor %}
+<div class="mq-metrics">
+  <article><span>Pergamino</span><strong>{{ s.source_kg|mq_kg }}</strong></article>
+  <article><span>Café empacado</span><strong>{{ s.output_kg|mq_kg }}</strong></article>
+  <article><span>Merma</span><strong>{{ s.waste_kg|mq_kg }}</strong></article>
+  <article><span>Rendimiento</span><strong>{{ s.yield_display_pct|mq_pct }}</strong></article>
+  <article><span>Unidades</span><strong>{{ s.units|mq_num }}</strong></article>
+</div>
+<h3>Costo</h3>
+<dl class="mq-dl">
+<dt>Café</dt><dd>{{ s.coffee_cost|mq_cop }}</dd>
+<dt>Bolsas, etiquetas y stickers</dt><dd>{{ s.supplies_cost|mq_cop }}</dd>
+<dt>Servicio de maquila</dt><dd>{{ s.process_cost|mq_cop }}</dd>
+<dt>Costos indirectos</dt><dd>{{ s.overhead_cost|mq_cop }}</dd>
+<dt>Total</dt><dd><strong>{{ s.total_cost|mq_cop }}</strong></dd></dl>
+<h3>Rendimiento por lote de pergamino</h3>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Lote</th><th>Entrada</th><th>Empacado</th><th>Merma</th><th>Rendimiento</th><th>Costo del café</th></tr></thead><tbody>
+{% for r in p.per_source %}<tr><td>{{ r.batch_code }} · {{ r.product_name }}</td><td>{{ r.kg_in|mq_kg }}</td><td>{{ r.kg_packed|mq_kg }}</td><td>{{ r.kg_waste|mq_kg }}</td><td>{{ r.yield_display_pct|mq_pct }}</td><td>{{ r.coffee_cost|mq_cop }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Productos y lotes que se crearán</h3>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Producto</th><th>Lote nuevo</th><th>Unidades</th><th>Peso neto</th><th>Costo asignado</th><th>Costo por unidad</th></tr></thead><tbody>
+{% for o in p.outputs %}<tr><td>{{ o.product_name }}</td><td>{{ o.batch_code }}</td><td>{{ o.quantity|mq_num }}</td><td>{{ o.net_weight_kg|mq_kg }}</td><td>{{ o.allocated_cost|mq_cop }}</td><td>{{ o.unit_cost|mq_cop }}</td></tr>{% endfor %}
+</tbody></table></div>
+</section>

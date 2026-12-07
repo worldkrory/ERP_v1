@@ -93,6 +93,7 @@ class Config:
     RAFFLE_CODE = os.getenv("RAFFLE_CODE", "V60-CASTILLO-2026")
     RAFFLE_NAME = os.getenv("RAFFLE_NAME", "Gran Sorteo Densa Niebla")
     RAFFLE_ACTIVE = os.getenv("RAFFLE_ACTIVE", "true").strip().lower() == "true"
+    MAQUILA_DELIVERY_ENABLED = (os.getenv("MAQUILA_DELIVERY_ENABLED", "false").strip().lower() == "true")
     RAFFLE_STARTS_AT = os.getenv("RAFFLE_STARTS_AT")   # ISO, ej. 2026-10-18T00:00:00-05:00
     RAFFLE_ENDS_AT = os.getenv("RAFFLE_ENDS_AT")       # ISO. SIN ESTE VALOR EL SORTEO NO CIERRA NUNCA
     RAFFLE_PRIVACY_URL = os.getenv("RAFFLE_PRIVACY_URL")

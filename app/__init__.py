@@ -7,7 +7,7 @@ from app.sales import sales_admin_bp, sales_bp
 from app.purchases import purchases_admin_bp, purchases_bp
 from app.auth import auth_bp
 from app.seed import register_seed_commands
-from app.production import production_bp
+
 from app.storefront import storefront_bp
 from app.raffle import raffle_bp
 from app.inventory import inventory_admin_bp
@@ -151,7 +151,6 @@ def register_blueprints(app):
     app.register_blueprint(parties_editor_bp)
     app.register_blueprint(purchases_bp)
     app.register_blueprint(purchases_admin_bp)
-    app.register_blueprint(production_bp)
     app.register_blueprint(storefront_bp)
     app.register_blueprint(raffle_bp)
     app.register_blueprint(inventory_admin_bp)

@@ -1,3 +1,15 @@
-<section class="mq-forecast"><h3>Estimación al entregar</h3><p>Referencia: {{ s.forecast.n }} ejecuciones del mismo proceso y maquilador (máximo 20). Revisa que sus cantidades sean pesos comparables; aún no distingue variedad ni calidad.</p>
-{% if s.forecast.kg is not none %}<p>Salida de referencia: {{ '%.2f'|format(s.forecast.kg|float) }} kg · {{ s.forecast.units }} unidades completas de {{ s.forecast.grams }} g. Es una equivalencia si todo se empaca en esa presentación, no una promesa.</p>{% else %}<p>Sin historial comparable: no se inventa rendimiento ni cantidad de unidades.</p>{% endif %}
-<p>Maquila cotizada: {{ s.forecast.maquila_quote or 'Pendiente' }} COP. No incluye empaques, transporte ni margen.</p><p>Recepción prevista: {{ s.due_on }} (lunes a viernes; no se descuentan festivos).</p></section>
+<section class="mq-forecast"><h3>Estimación al entregar</h3>
+<p>Referencia: {{ f.n }} ejecuciones del mismo proceso y maquilador (máximo 20). Revisa que sus cantidades sean pesos comparables; aún no distingue variedad ni calidad.</p>
+{% set plan = f.plan %}
+{% if f.kg is not none %}
+<p>Café esperado al empacar: <strong>{{ f.kg|mq_kg }}</strong>{% if f.yield %} ({{ f.yield|mq_frac }} de rendimiento histórico){% endif %}.</p>
+{% else %}
+<p>Sin historial comparable: no se inventa rendimiento. Para tus presentaciones fijas necesitarías {{ plan.fixed_kg|mq_kg }} de café empacado.</p>
+{% endif %}
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Presentación</th><th>Unidades</th><th>Kilos</th></tr></thead><tbody>
+{% for l in plan.lines %}<tr><td>{{ l.grams|mq_num }} g{% if l.is_rest %} · el resto{% endif %}</td><td>{{ l.units if l.units is not none else '—' }}</td><td>{{ l.kg|mq_kg }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if plan.over_kg and plan.over_kg|float > 0 %}<div class="dn-ui-alert">Las unidades fijas superan en {{ plan.over_kg|mq_kg }} el café esperado. Reduce unidades o revisa el rendimiento.</div>{% endif %}
+{% if f.kg is not none and plan.unassigned_kg and plan.unassigned_kg|float > 0 %}<p>Sobrante sin presentación completa: {{ plan.unassigned_kg|mq_kg }}{% if not plan.has_rest %}. Agrega una fila sin unidades para que el resto se empaque en una presentación{% endif %}.</p>{% endif %}
+<p>Es una equivalencia si todo se empaca como indicas, no una promesa.</p>
+<p>Maquila cotizada: {% if f.maquila_quote %}{{ f.maquila_quote|mq_cop }} COP{% else %}Pendiente{% endif %}. No incluye empaques, transporte ni margen.</p><p>Recolección prevista: {{ due_on|mq_date }} (lunes a viernes; no se descuentan festivos).</p></section>

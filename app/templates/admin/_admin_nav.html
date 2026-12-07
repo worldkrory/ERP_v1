@@ -106,12 +106,14 @@
     <span>Inventario</span>
   </a>
 
-  <a href="{{ url_for('production.new_production_page') }}"
-     class="dn-admin-nav-link {% if active_section == 'production' %}is-active{% endif %}">
+  <a href="{{ url_for('maquila.board') }}"
+     class="dn-admin-nav-link {% if active_section == 'production' %}is-active{% endif %}"
+     {% if active_section == 'production' %}aria-current="page"{% endif %}
+     title="Entrega de pergamino y recolección de café empacado">
     <span class="dn-admin-nav-icon" aria-hidden="true">
       {{ admin_icon('production') }}
     </span>
-    <span>Producción</span>
+    <span>Maquila</span>
   </a>
 
   <a href="{{ url_for('sales_admin.sales_workspace') }}"

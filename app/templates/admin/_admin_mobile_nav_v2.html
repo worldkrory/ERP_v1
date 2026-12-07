@@ -8,8 +8,8 @@
     <span class="dn-mobile-icon">{{ mobile_icon('inventory') }}</span><small>Inventario</small>
   </a>
   <a
-    href="{{ url_for('production.new_production_page') }}" class="{% if active_section == 'production' %}is-active{% endif %}" {% if active_section == 'production' %}aria-current="page"{% endif %}>
-    <span class="dn-mobile-icon"> {{ mobile_icon('production') }}</span><small>Producción</small>
+    href="{{ url_for('maquila.board') }}" class="{% if active_section == 'production' %}is-active{% endif %}" {% if active_section == 'production' %}aria-current="page"{% endif %}>
+    <span class="dn-mobile-icon"> {{ mobile_icon('production') }}</span><small>Maquila</small>
   </a>
   <button type="button" aria-label="Abrir o cerrar menú completo" aria-expanded="false" data-admin-menu-toggle>
     <span class="dn-mobile-icon"><span class="dn-mobile-menu-closed">{{ mobile_icon('menu') }}</span><span class="dn-mobile-menu-open">{{ mobile_icon('close') }}</span></span><small>Menú</small>

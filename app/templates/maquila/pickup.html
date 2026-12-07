@@ -1,0 +1,87 @@
+{% extends 'maquila/base.html' %}{% block workspace %}
+<a href="{{ url_for('maquila.detail', order_id=order.order_id) }}">← Volver a la orden</a>
+{% if not writes %}<div class="dn-ui-alert">Registro deshabilitado por seguridad. Puedes calcular la vista previa, pero no guardar.</div>{% endif %}
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body">
+<h2>Orden {{ order.order_number }} · Fase 2 · Recolección</h2>
+<p class="dn-ui-muted">Entregada a {{ order.executor_name }} el {{ order.delivered_at|mq_date }} · {{ order.delivered_kg|mq_kg }} de pergamino · {{ order.days_in_maquila if order.days_in_maquila is not none else '—' }} días en maquila.</p>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Lote</th><th>Producto</th><th>Kilos entregados</th></tr></thead><tbody>
+{% for s in order.sources %}<tr><td>{{ s.batch_code }}</td><td>{{ s.product_name }}</td><td>{{ s.kg|mq_kg }}</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+
+<form id="mq-pickup" method="post" action="{{ url_for('maquila.pickup_submit', order_id=order.order_id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>1. Recolección</h2><div class="dn-ui-field-grid">
+<label class="dn-ui-field">Fecha y hora de recolección<input class="dn-ui-input" type="datetime-local" name="picked_up_at" value="{{ now_local }}" max="{{ now_local }}" required></label>
+<label class="dn-ui-field">Bodega de destino<select class="dn-ui-input" name="destination_location_id" required><option value="">Selecciona</option>{% for x in destinations %}<option value="{{ x.id }}">{{ x.code }} · {{ x.name }}</option>{% endfor %}</select></label>
+</div></div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>2. Café procesado y empacado</h2>
+<p class="dn-ui-muted">Cada producto crea su propio lote hijo. Si no marcas lotes de origen, el costo del café se reparte como mezcla de todos los lotes de la orden.</p>
+<div id="rows-outputs" data-next="0"></div>
+<button class="dn-ui-button" type="button" data-add-row="outputs">Agregar producto</button>
+<template id="tpl-outputs"><div class="mq-row" data-kind="outputs">
+  <div class="mq-row-grid">
+    <label class="dn-ui-field">Producto<select class="dn-ui-input" name="outputs-__i__-product_id" required><option value="">Selecciona</option>{% for p in output_products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+    <label class="dn-ui-field">Unidades<input class="dn-ui-input" name="outputs-__i__-quantity" type="number" step="0.0001" min="0.0001" data-qty required></label>
+    <label class="dn-ui-field">Gramos por unidad<input class="dn-ui-input" type="number" step="0.01" min="0" value="340" data-grams></label>
+    <label class="dn-ui-field">Peso neto total (kg)<input class="dn-ui-input" name="outputs-__i__-net_weight_kg" type="number" step="0.0001" min="0.0001" data-kg required></label>
+    <label class="dn-ui-field">Código del lote nuevo<input class="dn-ui-input" name="outputs-__i__-batch_code" maxlength="60" required></label>
+    <button class="dn-ui-button" type="button" data-remove-row>Quitar</button>
+  </div>
+  <fieldset class="mq-origins"><legend>Lotes de origen (opcional: sin marcar, se reparte como mezcla de todos)</legend>{% for s in order.sources %}<label class="mq-origin"><input type="checkbox" name="outputs-__i__-origin" value="{{ s.batch_id }}"{% if order.sources|length == 1 %} checked{% endif %}><span><strong>{{ s.batch_code }}</strong><small>{{ s.product_name }} · {{ s.kg|mq_kg }} entregados</small></span></label>{% endfor %}</fieldset>
+</div></template>
+</div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>3. Bolsas, etiquetas y stickers</h2>
+<p class="dn-ui-muted">Normalmente coinciden con las unidades producidas.</p>
+<div id="rows-supplies" data-next="0"></div>
+<div class="dn-ui-actions"><button class="dn-ui-button" type="button" data-add-row="supplies">Agregar insumo</button><button class="dn-ui-button" type="button" id="mq-match-units">Igualar a unidades producidas</button></div>
+<template id="tpl-supplies"><div class="mq-row"><div class="mq-row-grid mq-row-grid-short">
+  <label class="dn-ui-field">Insumo (lote · bodega)<select class="dn-ui-input" name="supplies-__i__-stock" required><option value="">Selecciona</option>{% for r in supply_stock %}<option value="{{ r.product_id }}:{{ r.batch_id if r.batch_id else '' }}:{{ r.location_id }}">{{ r.product_name }} · {{ r.batch_code or 'sin lote' }} · {{ r.location_code }} (disp. {{ r.quantity_base|mq_num }})</option>{% endfor %}</select></label>
+  <label class="dn-ui-field">Cantidad<input class="dn-ui-input" name="supplies-__i__-quantity" type="number" step="0.0001" min="0.0001" data-supply-qty required></label>
+  <button class="dn-ui-button" type="button" data-remove-row>Quitar</button>
+</div></div></template>
+</div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>4. Merma</h2>
+<label><input type="checkbox" name="auto_classify_residual" checked> Registrar automáticamente como merma de proceso la diferencia entre lo entregado y lo empacado.</label>
+<p class="dn-ui-muted">Solo agrega filas si quieres clasificar una merma específica.</p>
+<div id="rows-wastes" data-next="0"></div>
+<button class="dn-ui-button" type="button" data-add-row="wastes">Agregar merma</button>
+<template id="tpl-wastes"><div class="mq-row"><div class="mq-row-grid">
+  <label class="dn-ui-field">Tipo<select class="dn-ui-input" name="wastes-__i__-waste_type">{% for t in waste_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></label>
+  <label class="dn-ui-field">Kilos<input class="dn-ui-input" name="wastes-__i__-quantity_kg" type="number" step="0.0001" min="0.0001"></label>
+  <label class="dn-ui-field">Lote (opcional)<select class="dn-ui-input" name="wastes-__i__-source_batch_id"><option value="">Todos los lotes</option>{% for s in order.sources %}<option value="{{ s.batch_id }}">{{ s.batch_code }} · {{ s.product_name }}</option>{% endfor %}</select></label>
+  <label class="dn-ui-field">Notas<input class="dn-ui-input" name="wastes-__i__-notes" maxlength="200"></label>
+  <button class="dn-ui-button" type="button" data-remove-row>Quitar</button>
+</div></div></template>
+</div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>5. Costos de la maquila</h2>
+<p class="dn-ui-muted">Registra el costo del servicio y el transporte. Si falta el costo de maquila, el costo por unidad quedará sin ese valor.</p>
+<div id="rows-costs" data-next="0"></div>
+<button class="dn-ui-button" type="button" data-add-row="costs">Agregar costo</button>
+<template id="tpl-costs"><div class="mq-row"><div class="mq-row-grid">
+  <label class="dn-ui-field">Tipo<select class="dn-ui-input" name="costs-__i__-cost_type">{% for t in cost_types %}<option value="{{ t }}" {% if t == 'OTHER' %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label class="dn-ui-field">Descripción<input class="dn-ui-input" name="costs-__i__-description" maxlength="200"></label>
+  <label class="dn-ui-field">Monto (COP)<input class="dn-ui-input" name="costs-__i__-amount" type="number" step="0.01" min="0.01"></label>
+  <label class="dn-ui-field">Proveedor<select class="dn-ui-input" name="costs-__i__-supplier_party_id"><option value="">—</option>{% for x in parties %}<option value="{{ x.id }}">{{ x.legal_name }}</option>{% endfor %}</select></label>
+  <label class="dn-ui-field">Factura o documento<input class="dn-ui-input" name="costs-__i__-supplier_document_number" maxlength="60"></label>
+  <button class="dn-ui-button" type="button" data-remove-row>Quitar</button>
+</div></div></template>
+</div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body">
+<label class="dn-ui-field">Observaciones<textarea class="dn-ui-input" name="notes" maxlength="1000"></textarea></label>
+<button class="dn-ui-button" type="button" hx-post="{{ url_for('maquila.pickup_preview', order_id=order.order_id) }}" hx-include="#mq-pickup" hx-target="#mq-preview" hx-indicator="#mq-loading" hx-sync="#mq-pickup:replace">Calcular vista previa</button><span id="mq-loading" class="htmx-indicator" role="status">Calculando…</span>
+<div id="mq-preview" aria-live="polite"></div><p id="mq-error" role="alert" hidden></p>
+</div></section>
+
+<section class="dn-ui-panel"><div class="dn-ui-panel-body">
+<p>Confirmar crea los lotes hijos, ingresa el café a la bodega de destino, descuenta bolsas, etiquetas y stickers, y cierra la orden con su rendimiento y costos.</p>
+<label><input name="confirmed" value="yes" type="checkbox" required> Confirmo que recogí este café y revisé la vista previa.</label>
+<button class="dn-ui-button dn-ui-button-primary" type="submit" {% if not writes %}disabled{% endif %}>Confirmar recolección</button>
+</div></section>
+</form>{% endblock %}

@@ -1,1 +1,35 @@
-{% extends 'maquila/base.html' %}{% block workspace %}<a href="{{ url_for('maquila.board') }}">← Volver</a><section class="dn-ui-panel"><div class="dn-ui-panel-body"><h2>{{ o.order_number }}</h2><p>Estado: {{ o.status }} · Entregado: {{ s.delivered_on }} · Previsto: {{ s.due_on }}</p><p>Referencia: {{ s.reference or 'Sin referencia' }}</p><ul>{% for l in lines %}<li>{{ l.code }} · {{ l.kg }} kg</li>{% endfor %}</ul>{% include 'maquila/forecast.html' %}<h3>Observaciones</h3><p>{{ s.notes }}</p><div class="dn-ui-alert">Esta etapa conserva la entrega y su referencia estimada. No permite todavía recibir o cerrar esta orden. No vuelvas a crearla en el formulario completo.</div></div></section>{% endblock %}
+{% extends 'maquila/base.html' %}{% block workspace %}
+<a href="{{ url_for('maquila.board') }}">← Volver al tablero</a>
+<header class="mq-head"><h2>Orden {{ t.order_number }}</h2><span class="mq-badge mq-badge-{{ t.status|lower }}">{% if t.status == 'IN_PROGRESS' %}En maquila{% elif t.status == 'COMPLETED' %}Completada{% else %}{{ t.status }}{% endif %}</span></header>
+{% if t.status == 'IN_PROGRESS' %}<div class="dn-ui-actions"><a class="dn-ui-button dn-ui-button-primary" href="{{ url_for('maquila.pickup_form', order_id=t.order_id) }}">Registrar recolección</a></div>{% endif %}
+
+<div class="mq-metrics">
+  <article><span>Pergamino entregado</span><strong>{{ (t.phases[0].input_kg if t.phases else none)|mq_kg }}</strong></article>
+  <article><span>Café empacado</span><strong>{{ t.totals.output_kg|mq_kg }}</strong></article>
+  <article><span>Merma</span><strong>{{ t.totals.waste_kg|mq_kg }}</strong></article>
+  <article><span>Rendimiento</span><strong>{{ t.totals.yield_pct|mq_frac }}</strong></article>
+  <article><span>Costo total</span><strong>{{ t.totals.total_cost|mq_cop }}</strong></article>
+</div>
+
+<section class="dn-ui-panel"><header class="dn-ui-panel-heading"><h2>Recorrido de la maquila</h2></header>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Fase</th><th>Maquilador</th><th>Entrega</th><th>Recolección</th><th>Días</th><th>Entrada</th><th>Salida</th><th>Merma</th><th>Rendimiento</th><th>Costo del servicio</th></tr></thead><tbody>
+{% for p in t.phases %}<tr><td>{{ p.sequence_no }} · {{ p.process_name }}</td><td>{{ p.executor_name }}</td><td>{{ p.delivered_at|mq_date }}</td><td>{{ p.picked_up_at|mq_date if p.picked_up_at else 'Pendiente' }}</td><td>{{ p.days_in_maquila if p.days_in_maquila is not none else '—' }}</td><td>{{ p.input_kg|mq_kg }}</td><td>{{ p.output_kg|mq_kg }}</td><td>{{ p.waste_kg|mq_kg }}</td><td>{{ p.yield_pct|mq_frac }}</td><td>{{ p.actual_cost|mq_cop }}</td></tr>
+{% else %}<tr><td colspan="10">Sin fases registradas.</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+{% for p in t.phases %}{% if p.sources %}<section class="dn-ui-panel"><header class="dn-ui-panel-heading"><h2>Pergamino entregado</h2></header>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Lote</th><th>Producto</th><th>Kilos</th><th>Costo</th></tr></thead><tbody>
+{% for s in p.sources %}<tr><td>{{ s.batch_code }}</td><td>{{ s.product_name }}</td><td>{{ s.kg|mq_kg }}</td><td>{{ s.cost|mq_cop }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}{% endfor %}
+
+{% if t.outputs %}<section class="dn-ui-panel"><header class="dn-ui-panel-heading"><h2>Lotes hijos y costo</h2></header>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Lote</th><th>Producto</th><th>Unidades</th><th>Costo asignado</th><th>Costo por unidad</th></tr></thead><tbody>
+{% for o in t.outputs %}<tr><td>{{ o.batch_code }}</td><td>{{ o.product_name }}</td><td>{{ o.quantity|mq_num }}</td><td>{{ o.allocated_cost|mq_cop }}</td><td>{{ o.unit_cost|mq_cop }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+
+<section class="dn-ui-panel"><header class="dn-ui-panel-heading"><h2>Costos</h2></header><div class="dn-ui-panel-body"><dl class="mq-dl">
+<dt>Café (y empaques)</dt><dd>{{ t.totals.input_cost|mq_cop }}</dd>
+<dt>Servicio de maquila</dt><dd>{{ t.totals.process_cost|mq_cop }}</dd>
+<dt>Costos indirectos</dt><dd>{{ t.totals.overhead_cost|mq_cop }}</dd>
+<dt>Total</dt><dd><strong>{{ t.totals.total_cost|mq_cop }}</strong></dd></dl></div></section>
+{% endblock %}
