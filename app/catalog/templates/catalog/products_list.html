@@ -26,6 +26,10 @@
   </div>
   {% endif %}
 
+  {% if notice %}
+  <div class="dn-cat-alert dn-cat-alert-ok" role="status">{{ notice }}</div>
+  {% endif %}
+
   <section class="dn-cat-panel">
     <header>
       <p class="dn-cat-kicker">Filtros</p>
@@ -48,6 +52,10 @@
       <label class="dn-cat-check">
         <input type="checkbox" name="incompletos" value="1" {% if only_gaps %}checked{% endif %}>
         Solo con datos por completar
+      </label>
+      <label class="dn-cat-check">
+        <input type="checkbox" name="archivados" value="1" {% if show_archived %}checked{% endif %}>
+        Mostrar archivados
       </label>
       <button class="dn-cat-btn dn-cat-btn-primary" type="submit">Filtrar</button>
     </form>

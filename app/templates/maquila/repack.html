@@ -1,0 +1,118 @@
+{% extends 'maquila/base.html' %}
+{% block extra_css %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/repack.css') }}">{% endblock %}
+{% block workspace %}
+<div class="dn-ui-actions"><a class="dn-ui-button" href="{{ url_for('maquila.repack_index') }}">← Volver</a></div>
+{% if message %}<div class="dn-ui-alert" role="alert">{{ message }}</div>{% endif %}
+{% for b in cat.blockers %}<div class="dn-ui-alert" role="alert">{{ b }}</div>{% endfor %}
+
+<div class="rp">
+<section class="dn-ui-panel">
+  <header class="dn-ui-panel-heading"><h2>Origen</h2></header>
+  <div class="rp-body rp-origin">
+    <span>{{ cat.product.name }}</span>
+    <span>Lote <b>{{ cat.batch.batch_code }}</b></span>
+    <span>{{ cat.location.name }}</span>
+    <span><b>{{ cat.available|mq_num }}</b> bolsa(s) de {{ cat.source_grams|mq_num }} g</span>
+  </div>
+</section>
+
+{% if not cat.blockers %}
+<form method="post" class="rp" action="{{ url_for('maquila.repack_preview', batch_id=batch_id, location_id=location_id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+
+<section class="dn-ui-panel">
+  <header class="dn-ui-panel-heading"><h2>Qué vas a obtener</h2></header>
+  <div class="rp-body">
+    <div class="rp-grid">
+      <label class="rp-field"><span>Bolsas grandes que abres</span>
+        <input type="number" name="bags" min="1" max="{{ cat.available|int }}" value="{{ values.get('bags', 1) }}" required></label>
+      <label class="rp-field"><span>Fecha y hora</span>
+        <input type="datetime-local" name="picked_at" value="{{ values.get('picked_at', now_local) }}" required></label>
+    </div>
+    <div class="rp-grid">
+      {% for s in cat.sizes %}
+        {% if s.status == 'ok' %}
+        <label class="rp-field"><span>Bolsas de {{ s.grams }} g</span>
+          <input type="number" name="qty_{{ s.grams }}" min="0" value="{{ values.get('qty_' ~ s.grams, 0) }}">
+          <small>{{ s.product.sku }}</small></label>
+        {% else %}
+        <div class="rp-note"><strong>{{ s.grams }} g no disponible.</strong> {{ s.message }}
+          <a href="{{ url_for('catalog.products_list') }}">Ir al catálogo</a></div>
+        {% endif %}
+      {% endfor %}
+      {% if cat.sample and cat.sample.status == 'ok' %}
+        <div class="rp-note rp-note-ok">El sobrante se convierte en muestras de {{ cat.sample.grams }} g
+          ({{ cat.sample.product.sku }}). Lo que no alcance para una muestra queda como merma.</div>
+      {% elif cat.sample %}
+        <div class="rp-note"><strong>Sin muestras.</strong> {{ cat.sample.message }}
+          Mientras no exista, todo el sobrante quedará como merma.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="dn-ui-panel">
+  <header class="dn-ui-panel-heading"><h2>Insumos usados</h2></header>
+  <div class="rp-body">
+    <div class="rp-supplies">
+      <div class="rp-head"><span>Bolsa, etiqueta o sticker</span><span>Cantidad</span></div>
+      {% set pairs = values.get('supply_pairs', []) %}
+      {% set ns = namespace(shown=3) %}
+      {% for p in pairs %}{% if p[0] and loop.index > ns.shown %}{% set ns.shown = loop.index %}{% endif %}{% endfor %}
+      {% for i in range(supply_rows) %}
+        {% set cur = pairs[i] if i < pairs|length else ('', '') %}
+        <div class="rp-supply" {% if i >= ns.shown %}hidden{% endif %}>
+          <select name="supply_key" aria-label="Insumo {{ i + 1 }}"><option value="">Selecciona un insumo</option>
+            {% for s in supplies %}{% set key = s.product_id ~ ':' ~ (s.batch_id or 0) ~ ':' ~ s.location_id %}
+            <option value="{{ key }}" {% if cur[0] == key %}selected{% endif %}>{{ s.product_name }}{% if s.batch_code %} · {{ s.batch_code }}{% endif %} · {{ s.location_code }} (hay {{ s.quantity|mq_num }})</option>{% endfor %}
+          </select>
+          <input type="text" name="supply_qty" inputmode="decimal" placeholder="Cantidad" aria-label="Cantidad {{ i + 1 }}" value="{{ cur[1] }}">
+        </div>
+      {% endfor %}
+    </div>
+    {% if supply_rows > ns.shown %}
+    <div><button type="button" class="dn-ui-button" data-rp-add>+ Agregar otro insumo</button></div>
+    {% endif %}
+    <label class="rp-field"><span>Notas</span>
+      <input type="text" name="notes" maxlength="500" value="{{ values.get('notes', '') }}"></label>
+    <div class="rp-actions">
+      <button class="dn-ui-button dn-ui-button-primary" type="submit" formnovalidate>Calcular</button>
+    </div>
+  </div>
+</section>
+
+{% if plan %}
+<section class="dn-ui-panel">
+  <header class="dn-ui-panel-heading"><h2>Resultado</h2></header>
+  <div class="rp-body">
+    <div class="rp-summary">
+      <article><span>Gramos abiertos</span><strong>{{ plan.total_grams|mq_num }} g</strong></article>
+      <article><span>Gramos empacados</span><strong>{{ plan.used_grams|mq_num }} g</strong></article>
+      <article><span>Sobrante</span><strong>{{ plan.leftover_grams|mq_num }} g</strong></article>
+      <article><span>Muestras</span><strong>{{ plan.samples }}</strong></article>
+      <article><span>Merma</span><strong>{{ plan.waste_grams|mq_num }} g</strong></article>
+      <article><span>Costo absorbido</span><strong>{{ plan.total_cost|mq_cop }}</strong></article>
+    </div>
+    <div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Producto</th><th>Lote nuevo</th><th>Unidades</th><th>Gramos</th><th>Costo</th><th>Costo unitario</th></tr></thead><tbody>
+      {% for o in plan.outputs %}<tr><td>{{ o.name }}{% if o.is_sample %} <em>(muestra)</em>{% endif %}</td><td>{{ o.code }}</td><td>{{ o.units }}</td><td>{{ o.grams_total|mq_num }}</td><td>{{ o.allocated_cost|mq_cop }}</td><td>{{ o.unit_cost|mq_cop }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p>Bolsa grande: {{ plan.source_cost|mq_cop }} · Insumos: {{ plan.supplies_cost|mq_cop }}</p>
+    {% if writes %}
+    <div class="rp-confirm">
+      <label><input type="checkbox" name="confirmed" value="yes" required> Confirmo que los datos son correctos.</label>
+      <button class="dn-ui-button dn-ui-button-primary" type="submit"
+        formaction="{{ url_for('maquila.repack_submit', batch_id=batch_id, location_id=location_id) }}">Registrar reempaque</button>
+    </div>
+    {% else %}<div class="dn-ui-alert">Registro deshabilitado por seguridad.</div>{% endif %}
+  </div>
+</section>
+{% endif %}
+</form>
+{% endif %}
+</div>
+<script>
+(function(){var b=document.querySelector('[data-rp-add]');if(!b)return;
+b.addEventListener('click',function(){var h=document.querySelector('.rp-supply[hidden]');
+if(h){h.hidden=false;}if(!document.querySelector('.rp-supply[hidden]')){b.hidden=true;}});})();
+</script>
+{% endblock %}

@@ -196,5 +196,31 @@
     <a class="dn-cat-btn dn-cat-btn-ghost" href="{{ url_for('catalog.products_list') }}">Volver al catálogo</a>
   </div>
 </form>
+
+<form class="dn-cat" method="post"
+      action="{{ url_for('catalog.product_delete', product_id=product.id) }}"
+      onsubmit="return confirm('¿Seguro? Esta acción saca el producto del catálogo.');">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="dn-cat-panel">
+    <header><p class="dn-cat-kicker">4 · Zona delicada</p><h2>Quitar del catálogo</h2></header>
+    <div class="dn-cat-body">
+      <p class="dn-cat-help">
+        {% if locked %}
+        Este producto tiene historial, así que se archivará: dejará de aparecer, pero sus lotes y movimientos se conservan.
+        {% else %}
+        Este producto no tiene historial. Se eliminará por completo; si tiene compras o ventas asociadas, se archivará.
+        {% endif %}
+      </p>
+      <div class="dn-cat-field">
+        <label for="confirm_sku">Escribe el SKU para confirmar ({{ product.sku }})</label>
+        <input id="confirm_sku" name="confirm_sku" autocomplete="off" required>
+      </div>
+      <button class="dn-cat-btn dn-cat-btn-ghost" type="submit"
+              style="color:#8b2c2c;border-color:#8b2c2c">Eliminar del catálogo</button>
+    </div>
+  </section>
+</form>
+
+
 {% endcall %}
 {% endblock %}

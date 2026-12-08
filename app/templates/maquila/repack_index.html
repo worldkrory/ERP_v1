@@ -1,0 +1,13 @@
+{% extends 'maquila/base.html' %}{% block workspace %}
+<div class="dn-ui-actions"><a class="dn-ui-button" href="{{ url_for('maquila.board') }}">← Volver a maquila</a></div>
+{% if done %}<div class="dn-ui-alert">Reempaque registrado: {{ done }}.</div>{% endif %}
+{% if not writes %}<div class="dn-ui-alert">Registro deshabilitado por seguridad: puedes consultar y calcular, pero no guardar.</div>{% endif %}
+<section class="dn-ui-panel"><header class="dn-ui-panel-heading"><h2>Bolsas grandes disponibles para reempacar</h2></header>
+<div class="dn-ui-table-scroll"><table class="dn-ui-table"><thead><tr><th>Lote</th><th>Producto</th><th>Bodega</th><th>Gramaje</th><th>Bolsas</th><th></th></tr></thead><tbody>
+{% for s in sources %}<tr>
+  <td>{{ s.batch_code }}</td><td>{{ s.product_name }}</td><td>{{ s.location_name }}</td>
+  <td>{{ s.grams|mq_num }} g</td><td>{{ s.available|mq_num }}</td>
+  <td class="mq-actions"><a class="dn-ui-button dn-ui-button-primary" href="{{ url_for('maquila.repack_form', batch_id=s.batch_id, location_id=s.location_id) }}">Reempacar</a></td>
+</tr>{% else %}<tr><td colspan="6">No hay bolsas grandes con saldo en bodega.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

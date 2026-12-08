@@ -45,6 +45,13 @@ PROFILE_FIELDS = (
     "altitude_max_masl", "cupping_score", "sensory_notes", "packaging_grams",
 )
 FLAGS = ("is_sellable", "is_purchasable", "is_produced", "is_active")
+NOTICES = {
+    "eliminado": "Producto eliminado del catálogo.",
+    "archivado": (
+        "El producto tiene historial o registros asociados, así que se archivó: "
+        "ya no aparece en el catálogo y su historial se conserva."
+    ),
+}
 
 
 def _csrf() -> str:
@@ -166,6 +173,10 @@ def products_list():
     if kind in KIND_LABELS:
         statement = statement.where(Product.product_kind == kind)
 
+    show_archived = request.args.get("archivados") == "1"
+    if not show_archived:
+        statement = statement.where(Product.is_active.is_(True))
+
     products = db.session.scalars(statement.limit(501)).all()
     truncated = len(products) > 500
     rows = []
@@ -180,6 +191,7 @@ def products_list():
         "catalog/products_list.html",
         rows=rows, q=query, kind=kind, only_gaps=only_gaps, kinds=KIND_LABELS,
         grinds=GRIND_LABELS, gap_total=gap_total, truncated=truncated,
+        notice=NOTICES.get(request.args.get("aviso")), show_archived=show_archived,
     ), 200, HEADERS
 
 
@@ -247,3 +259,49 @@ def product_edit(product_id: int):
         current_app.logger.exception("Error al editar el producto %s", product_id)
         return _render_edit(_load(product_id), posted=posted, status=503, errors=[
             "No se pudo guardar por un error de base de datos. Revisa el producto antes de reintentar."])
+
+
+@catalog_bp.post("/catalogo/productos/<int:product_id>/eliminar")
+@login_required
+@require_role("ADMIN")
+def product_delete(product_id: int):
+    expected = session.get("catalog_csrf", "")
+    supplied = request.form.get("csrf", "")
+    if not expected or not secrets.compare_digest(expected, supplied):
+        abort(403)
+
+    product = _load(product_id, lock=True)
+    typed = (request.form.get("confirm_sku") or "").strip().upper()
+    if typed != product.sku.upper():
+        db.session.rollback()
+        return _render_edit(_load(product_id), status=422, errors=[
+            "Para eliminar, escribe el SKU exacto del producto."])
+
+    sku = product.sku
+    outcome = "archivado"
+    try:
+        if not _has_history(product.id):
+            try:
+                with db.session.begin_nested():
+                    db.session.delete(product)
+                    db.session.flush()
+                outcome = "eliminado"
+            except IntegrityError:
+                outcome = "archivado"
+
+        if outcome == "archivado":
+            product = _load(product_id)
+            product.is_active = False
+            product.updated_by_id = current_user.id
+
+        db.session.commit()
+        current_app.logger.info(
+            "PRODUCT_%s actor=%s product=%s sku=%s",
+            outcome.upper(), current_user.id, product_id, sku,
+        )
+        return redirect(url_for("catalog.products_list", aviso=outcome), code=303)
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception("Error al eliminar el producto %s", product_id)
+        return _render_edit(_load(product_id), status=503, errors=[
+            "No se pudo completar la acción por un error de base de datos."])

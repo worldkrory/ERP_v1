@@ -1,6 +1,7 @@
 {% extends 'maquila/base.html' %}{% block workspace %}
 <div class="dn-ui-actions">
   <a class="dn-ui-button dn-ui-button-primary" href="{{ url_for('maquila.new') }}">Registrar entrega</a>
+  <a class="dn-ui-button" href="{{ url_for('maquila.repack_index') }}">Reempacar</a>
 </div>
 {% if not writes %}<div class="dn-ui-alert">Registro deshabilitado por seguridad: puedes consultar y calcular, pero no guardar.</div>{% endif %}
 <div class="mq-metrics">
