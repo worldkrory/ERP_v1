@@ -208,7 +208,7 @@ def add_sale_item(
 			session, party, product, unit_id, Decimal(quantity), sale.channel, sale.sale_date
 		)
 	)
-	if discount_pct < 0 or discount_pct > 1:
+	if discount_pct < 0 or discount_pct > 100:
 		raise SaleError("El descuento debe estar entre 0 y 1.")
 	quantity_base = convert_quantity(
 		session, quantity, unit_id, product.base_unit_id, product.id

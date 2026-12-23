@@ -411,6 +411,7 @@ def sale_detail(sale_id: int):
 @require_role("VENTAS", "ADMIN")
 @audit_action("CREATE_SALE")
 def create_sale_route():
+
     """Crear una nueva venta.
     
     Requiere:
@@ -419,6 +420,7 @@ def create_sale_route():
     """
     payload = request.get_json(silent=True) or {}
     try:
+        
         sale = create_sale(
             db.session,
             sale_number=_next_sale_number(),
@@ -440,7 +442,10 @@ def create_sale_route():
                 else None
             ),
         )
+        
+
         for item_payload in payload.get("items", []):
+            
             add_sale_item(
                 db.session,
                 sale,
@@ -452,8 +457,11 @@ def create_sale_route():
                     if item_payload.get("manual_unit_price") not in (None, "")
                     else None
                 ),
-                discount_pct=Decimal(str(item_payload.get("discount_pct", "0"))),
+                discount_pct=Decimal(str(item_payload.get("discount_pct", "0"))) / Decimal("100"),
             )
+
+            
+
         db.session.commit()
         _notify_sale_best_effort(sale)
         return jsonify(_sale_payload(sale)), 201

@@ -197,13 +197,25 @@
   </div>
 </form>
 
-<form class="dn-cat" method="post"
-      action="{{ url_for('catalog.product_delete', product_id=product.id) }}"
-      onsubmit="return confirm('¿Seguro? Esta acción saca el producto del catálogo.');">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <section class="dn-cat-panel">
-    <header><p class="dn-cat-kicker">4 · Zona delicada</p><h2>Quitar del catálogo</h2></header>
-    <div class="dn-cat-body">
+<style>
+  .dn-cat-danger{margin-top:28px;border:1px solid #e3d3d0;border-radius:14px;background:#fffaf9;padding:0 20px}
+  .dn-cat-danger summary{cursor:pointer;padding:16px 0;font-weight:600;color:#7a2323;list-style:none}
+  .dn-cat-danger summary::-webkit-details-marker{display:none}
+  .dn-cat-danger[open] summary{border-bottom:1px solid #eedcd9}
+  .dn-cat-danger form{padding:16px 0 20px;display:grid;gap:12px}
+  .dn-cat-danger-row{display:flex;gap:12px;align-items:stretch}
+  .dn-cat-danger-row input{flex:1;min-width:0}
+  .dn-cat-btn-danger{background:#7a2323;color:#fff;border:1px solid #7a2323;white-space:nowrap}
+  .dn-cat-btn-danger:hover{background:#5f1b1b}
+  @media (max-width:640px){.dn-cat-danger-row{flex-direction:column}}
+</style>
+<div class="dn-cat">
+  <details class="dn-cat-danger">
+    <summary>Quitar este producto del catálogo</summary>
+    <form method="post"
+          action="{{ url_for('catalog.product_delete', product_id=product.id) }}"
+          onsubmit="return confirm('¿Seguro? Esta acción saca el producto del catálogo.');">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
       <p class="dn-cat-help">
         {% if locked %}
         Este producto tiene historial, así que se archivará: dejará de aparecer, pero sus lotes y movimientos se conservan.
@@ -211,15 +223,14 @@
         Este producto no tiene historial. Se eliminará por completo; si tiene compras o ventas asociadas, se archivará.
         {% endif %}
       </p>
-      <div class="dn-cat-field">
-        <label for="confirm_sku">Escribe el SKU para confirmar ({{ product.sku }})</label>
-        <input id="confirm_sku" name="confirm_sku" autocomplete="off" required>
+      <div class="dn-cat-danger-row">
+        <input name="confirm_sku" autocomplete="off" required
+               placeholder="Escribe {{ product.sku }} para confirmar" aria-label="SKU de confirmación">
+        <button class="dn-cat-btn dn-cat-btn-danger" type="submit">Eliminar</button>
       </div>
-      <button class="dn-cat-btn dn-cat-btn-ghost" type="submit"
-              style="color:#8b2c2c;border-color:#8b2c2c">Eliminar del catálogo</button>
-    </div>
-  </section>
-</form>
+    </form>
+  </details>
+</div>
 
 
 {% endcall %}
